@@ -12,6 +12,8 @@
 // `https://vires.nousergon.ai/app` or `https://metron.nousergon.ai/dash`.
 
 import Database from "better-sqlite3";
+import pg from "pg";
+import { Kysely, PostgresDialect } from "kysely";
 import { betterAuth } from "better-auth";
 import { magicLink } from "better-auth/plugins";
 import { jwt } from "better-auth/plugins/jwt";
@@ -26,15 +28,49 @@ function trustedOrigins(): string[] {
     .filter(Boolean);
 }
 
+/** Returns true when `url` is a Postgres connection string. */
+function isPostgresUrl(url: string): boolean {
+  return url.startsWith("postgres://") || url.startsWith("postgresql://");
+}
+
 // Factory, not just a module-level singleton, so tests can construct an isolated
-// instance pointed at a throwaway sqlite file (via `databasePath`) instead of sharing
-// the process-wide `./auth.sqlite` / AUTH_DATABASE_URL target. Config/plugin wiring is
-// otherwise identical to the runtime singleton below.
-export function createAuth(options: { databasePath?: string } = {}) {
-  const db = new Database(options.databasePath ?? process.env.AUTH_DATABASE_URL ?? "./auth.sqlite");
+// instance pointed at a throwaway sqlite file (via `databasePath`) or a Postgres
+// connection string (via `connectionString`) instead of sharing the process-wide
+// `./auth.sqlite` / AUTH_DATABASE_URL target. Config/plugin wiring is otherwise
+// identical to the runtime singleton below.
+//
+// When AUTH_DATABASE_URL is a Postgres connection string (postgres:// or
+// postgresql://), a pg.Pool is created and passed to better-auth via Kysely's
+// PostgresDialect — a drop-in dialect swap; the plugin and route config is unchanged.
+// When AUTH_DATABASE_URL is absent or a file path, the existing SQLite path is used.
+export function createAuth(
+  options: { databasePath?: string; connectionString?: string } = {},
+) {
+  const urlEnv = process.env.AUTH_DATABASE_URL;
+
+  // Resolve the connection string: explicit option > env var if it looks like postgres.
+  const explicitConnStr =
+    options.connectionString ??
+    (urlEnv !== undefined && isPostgresUrl(urlEnv) ? urlEnv : undefined);
+
+  let database: Database.Database | Kysely<Record<string, unknown>>;
+  if (explicitConnStr !== undefined) {
+    // Postgres path: pool constructor is lazy — no connection is opened here.
+    const pool = new pg.Pool({ connectionString: explicitConnStr });
+    database = new Kysely<Record<string, unknown>>({
+      dialect: new PostgresDialect({ pool }),
+    });
+  } else {
+    // SQLite path: resolve databasePath > env var (file path) > default.
+    const sqlitePath =
+      options.databasePath ??
+      (urlEnv !== undefined && !isPostgresUrl(urlEnv) ? urlEnv : undefined) ??
+      "./auth.sqlite";
+    database = new Database(sqlitePath);
+  }
 
   return betterAuth({
-    database: db,
+    database,
     baseURL: process.env.AUTH_BASE_URL ?? "http://localhost:4100",
     secret: process.env.BETTER_AUTH_SECRET,
     trustedOrigins: trustedOrigins(),
@@ -117,8 +153,10 @@ export function createAuth(options: { databasePath?: string } = {}) {
   });
 }
 
-// Local SQLite file. Seeded from Metron's original auth.sqlite at cutover (see the
+// AUTH_DATABASE_URL selects the backend:
+//   postgres://…  or  postgresql://…  → Postgres via pg.Pool + Kysely PostgresDialect
+//   <file path>  or  unset            → SQLite via better-sqlite3 (default: ./auth.sqlite)
+//
+// Local SQLite default: seeded from Metron's original auth.sqlite at cutover (see the
 // shared plan doc, Part 0) so Brian's existing account carries over byte-for-byte.
-// Postgres later is a drop-in dialect swap if load ever justifies it — not needed for
-// a 1-2-user fleet.
 export const auth = createAuth();
