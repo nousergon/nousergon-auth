@@ -4,9 +4,23 @@
 // live HTTP routes — without ever touching a real credential (BETTER_AUTH_SECRET is a
 // fixed test string; RESEND_API_KEY is left unset throughout).
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTestAuth, withTestEnv, type TestAuthContext } from "./test/helpers.js";
+import { createAuth } from "./auth.js";
 import Database from "better-sqlite3";
+import { Kysely } from "kysely";
+
+// Mock pg so Postgres-path tests never need a real server. Pool is a no-op
+// constructor — the pg.Pool({ connectionString }) call in createAuth() is
+// synchronous and makes no network contact when mocked.
+vi.mock("pg", () => {
+  const Pool = vi.fn().mockImplementation(() => ({
+    connect: vi.fn(),
+    end: vi.fn(),
+    query: vi.fn(),
+  }));
+  return { default: { Pool }, Pool };
+});
 
 let ctx: TestAuthContext | undefined;
 let restoreEnv: (() => void) | undefined;
@@ -97,6 +111,43 @@ describe("createAuth() config wiring", () => {
     expect(tables).toEqual(
       ["account", "allowedEmail", "jwks", "session", "user", "verification"].sort(),
     );
+  });
+
+  it("uses a Kysely instance (not SQLite) when AUTH_DATABASE_URL is a postgres:// URL", () => {
+    // pg is mocked at the module level above — no real server needed.
+    restoreEnv = withTestEnv({
+      BETTER_AUTH_SECRET: "test-only-secret-do-not-use-in-prod-0000",
+      AUTH_DATABASE_URL: "postgres://user:pass@localhost:5432/authdb",
+    });
+    const authInstance = createAuth();
+    // When a Postgres URL is configured, the database must be a Kysely instance
+    // (PostgresDialect), not a better-sqlite3 Database — confirming the dialect swap.
+    expect(authInstance.options.database).toBeInstanceOf(Kysely);
+    expect(authInstance.options.database).not.toBeInstanceOf(Database);
+  });
+
+  it("uses a Kysely instance when connectionString option is provided directly", () => {
+    // pg is mocked at the module level above — no real server needed.
+    restoreEnv = withTestEnv({
+      BETTER_AUTH_SECRET: "test-only-secret-do-not-use-in-prod-0000",
+      AUTH_DATABASE_URL: undefined,
+    });
+    const authInstance = createAuth({
+      connectionString: "postgresql://user:pass@localhost:5432/authdb",
+    });
+    expect(authInstance.options.database).toBeInstanceOf(Kysely);
+    expect(authInstance.options.database).not.toBeInstanceOf(Database);
+  });
+
+  it("uses SQLite when AUTH_DATABASE_URL is unset (default path)", async () => {
+    restoreEnv = withTestEnv({
+      BETTER_AUTH_SECRET: "test-only-secret-do-not-use-in-prod-0000",
+      AUTH_DATABASE_URL: undefined,
+    });
+    // databasePath avoids writing to the cwd default
+    ctx = await createTestAuth();
+    expect(ctx.auth.options.database).toBeInstanceOf(Database);
+    expect(ctx.auth.options.database).not.toBeInstanceOf(Kysely);
   });
 });
 
