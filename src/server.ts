@@ -114,7 +114,7 @@ export async function selfCheck(instance: typeof auth): Promise<string> {
 export async function start(
   instance: typeof auth,
   port = PORT,
-  host = process.env.HOST ?? "127.0.0.1",
+  host = process.env.HOST || "127.0.0.1",
 ): Promise<Server> {
   await migrate(instance);
   const server = createServer(createRequestListener(instance)).listen(port, host);

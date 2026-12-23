@@ -28,10 +28,11 @@
 // Default ON (ALLOWLIST_GATE_ENABLED unset or "true") — a pre-launch access gate
 // should default closed, not open.
 //
-// Approval provisioning: no admin panel yet (nousergon-auth#2). Seed rows directly:
+// Approval provisioning: no admin panel yet (nousergon-auth#2). Seed rows directly, with
+// the address in lower case, because the gate looks it up that way:
 //
 //   sqlite3 auth.sqlite "INSERT INTO allowedEmail (id, email, product, createdAt) \
-//     VALUES (lower(hex(randomblob(16))), 'friend@example.com', 'vires', datetime('now'));"
+//     VALUES (lower(hex(randomblob(16))), lower('friend@example.com'), 'vires', datetime('now'));"
 
 import { APIError } from "better-auth";
 import { createAuthMiddleware } from "better-auth/api";

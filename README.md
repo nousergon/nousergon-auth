@@ -56,11 +56,11 @@ README's coverage badge above renders whatever CI last measured on `main`, publi
 New signups are gated on a per-product admin email allowlist (an admin pre-approves a
 specific address — Brian's 2026-07-10 ruling on vires#93: allowlist over invite
 codes). Returning users are never gated. No admin UI yet (tracked as a fast-follow).
-Approve directly:
+Approve directly, with the address in lower case, because the gate looks it up that way:
 
 ```
 sqlite3 auth.sqlite "INSERT INTO allowedEmail (id, email, product, createdAt) \
-  VALUES (lower(hex(randomblob(16))), 'friend@example.com', 'metron', datetime('now'));"
+  VALUES (lower(hex(randomblob(16))), lower('friend@example.com'), 'metron', datetime('now'));"
 ```
 
 (The retired `inviteCode` table is dropped in a follow-up migration once the
@@ -78,12 +78,12 @@ own nginx fragment at `auth.nousergon.ai`. Push to `main` → GHA (OIDC) → SSM
 Every green commit on `main` is also published as an immutable GitHub release: a Python wheel that
 holds the built service, and a hash lock with everything it needs. It is made for hosts that install
 all their services that way (`nousergon_lib.host_deploy`). A host needs Linux x86-64 with glibc 2.34
-or newer, Python 3.12 and Node.js 24.
+or newer, Python 3.12 and the Node.js of `package.json`'s `engines`.
 
 ```
 pip install --no-deps --require-hashes -r nousergon-auth-host.lock
-nousergon-auth check --node /usr/bin/node      # SQLite, schema and signing key work here
-nousergon-auth serve --node /usr/bin/node BETTER_AUTH_SECRET=/your/ssm/parameter
+nousergon-auth check --node /usr/bin/node      # Node.js version, SQLite, schema and signing key work here
+AWS_DEFAULT_REGION=your-region nousergon-auth serve --node /usr/bin/node BETTER_AUTH_SECRET=/your/ssm/parameter
 ```
 
 `serve` reads the named secrets from SSM Parameter Store into the environment, then becomes the

@@ -13,13 +13,14 @@ readme = "README.md"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-# The deployer, which each release brings along; github-app is for a private configuration repository.
-dependencies = ["nousergon-lib[github-app]==0.124.305"]
+# nousergon-lib is the deployer, which each release brings along; github-app is for a private configuration
+# repository. krepis reads the secrets.
+dependencies = ["krepis>=0.59.191", "nousergon-lib[github-app]==0.124.305"]
 
 [project.scripts]
 nousergon-auth = "nousergon_auth.__main__:main"
 
-# The one home of the release channel's pin; ci.yml and release.yml install these groups.
+# The release channel, which ci.yml and release.yml install. A group can't refer to the pin above.
 [dependency-groups]
 release = ["nousergon-lib==0.124.305"]
 release-build = [{include-group = "release"}, "uv==0.13.17"]

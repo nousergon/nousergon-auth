@@ -226,8 +226,8 @@ describe("non-health requests", () => {
 });
 
 describe("start and selfCheck", () => {
-  it("start brings an empty database to the schema before the first request", async () => {
-    restoreEnv = withTestEnv({ BETTER_AUTH_SECRET: "test-only-secret-do-not-use-in-prod-0000" });
+  it("start brings an empty database to the schema, and an empty HOST does not open the port to everyone", async () => {
+    restoreEnv = withTestEnv({ HOST: "", BETTER_AUTH_SECRET: "test-only-secret-do-not-use-in-prod-0000" });
     server = await start(createAuth({ databasePath: ":memory:" }), 0);
     const { address, port } = server.address() as AddressInfo;
     expect(address).toBe("127.0.0.1");

@@ -1,5 +1,5 @@
 // Bundle the service into packaging/nousergon_auth/app/, which the wheel ships: one script, the
-// SQLite addon beside it, and the licences of what went in.
+// SQLite addon beside it, the licences of what went in, and the Node.js version it needs.
 //
 // The addon is better-sqlite3's own prebuilt linux-x64 file. It uses Node-API, so it does not
 // depend on the Node major that built it; it needs glibc 2.34, which is what the wheel's
@@ -38,4 +38,6 @@ const notices = [...packages].sort().map((folder) => {
     .map((file) => readFileSync(`${folder}/${file}`, "utf-8").trim());
   return [`${name} ${version} (${license})`, ...texts].join("\n\n");
 });
+const { engines } = JSON.parse(readFileSync("package.json", "utf-8"));
+writeFileSync(`${app}/package.json`, JSON.stringify({ engines }) + "\n");
 writeFileSync(`${app}/THIRD-PARTY-NOTICES.txt`, notices.join(`\n\n${"-".repeat(80)}\n\n`) + "\n");
