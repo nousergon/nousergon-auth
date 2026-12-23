@@ -13,7 +13,8 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --coverage",
-    "migrate": "better-auth migrate --config src/auth.ts -y"
+    "migrate": "better-auth migrate --config src/auth.ts -y",
+    "bundle": "node scripts/bundle.mjs"
   },
   "dependencies": {
     "better-auth": "^1.7.30",
@@ -25,6 +26,7 @@
     "@types/node": "^25.9.12",
     "@vitest/coverage-v8": "^5.1.2",
     "auth": "^1.7.30",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "6.0.3",
     "vitest": "^5.0.0"

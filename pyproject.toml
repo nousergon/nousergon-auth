@@ -1,0 +1,57 @@
+# The service as a Python wheel, so that a host installs it with everything else from one hash lock
+# (nousergon_lib.host_deploy). The wheel holds the bundle that `npm run bundle` makes. The service
+# itself is package.json's; its dependencies are locked in package-lock.json.
+[build-system]
+requires = ["setuptools>=80", "setuptools-scm>=9.2,<10"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nousergon-auth"
+dynamic = ["version"]
+description = "Self-hosted identity service (Better Auth), built. Needs Node.js 24 on the host."
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+# The deployer, which each release brings along; github-app is for a private configuration repository.
+dependencies = ["nousergon-lib[github-app]==0.124.305"]
+
+[project.scripts]
+nousergon-auth = "nousergon_auth.__main__:main"
+
+# The one home of the release channel's pin; ci.yml and release.yml install these groups.
+[dependency-groups]
+release = ["nousergon-lib==0.124.305"]
+release-build = [{include-group = "release"}, "uv==0.13.17"]
+
+[tool.setuptools]
+package-dir = {"" = "packaging"}
+packages = ["nousergon_auth"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+nousergon_auth = ["app/*"]
+
+# Not a pure Python wheel: it holds the SQLite addon for this platform.
+[tool.distutils.bdist_wheel]
+plat-name = "manylinux_2_34_x86_64"
+
+# Every main commit is a release: `auth-version/X.Y.Z` anchors the version and each commit after it
+# adds `.postN`. The release channel restores the first anchor in CI.
+[tool.setuptools_scm]
+tag_regex = "^auth-version/(?P<version>[0-9]+[.][0-9]+[.][0-9]+)$"
+version_scheme = "post-release"
+local_scheme = "no-local-version"
+fallback_version = "0.0.0"
+
+[tool.setuptools_scm.scm.git]
+describe_command = ["git", "describe", "--dirty", "--tags", "--long", "--match", "auth-version/*"]
+
+# The hash-locked GitHub release (nousergon_lib.release_channel). ci.yml and release.yml read these names.
+[tool.nousergon-release]
+package = "nousergon-auth"
+manifest = "nousergon-auth-wheel.json"
+host-lock = "nousergon-auth-host.lock"
+tag-prefix = "auth-version"
+first-anchor = "0.1.0"
+first-anchor-commit = "1fabb634beb8e070dd5acd7e96bd20b644917778"

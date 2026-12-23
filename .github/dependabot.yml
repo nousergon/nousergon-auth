@@ -11,6 +11,15 @@ updates:
         update-types:
           - minor
           - patch
+  - package-ecosystem: pip  # the deployer's pin in pyproject.toml
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

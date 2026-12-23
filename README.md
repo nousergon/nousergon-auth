@@ -73,6 +73,23 @@ own nginx fragment at `auth.nousergon.ai`. Push to `main` → GHA (OIDC) → SSM
 `infrastructure/deploy-on-merge.sh` rebuilds + restarts + health-checks. See
 `infrastructure/` for the systemd unit and nginx config, tracked as source of truth.
 
+### Releases
+
+Every green commit on `main` is also published as an immutable GitHub release: a Python wheel that
+holds the built service, and a hash lock with everything it needs. It is made for hosts that install
+all their services that way (`nousergon_lib.host_deploy`). A host needs Linux x86-64 with glibc 2.34
+or newer, Python 3.12 and Node.js 24.
+
+```
+pip install --no-deps --require-hashes -r nousergon-auth-host.lock
+nousergon-auth check --node /usr/bin/node      # SQLite, schema and signing key work here
+nousergon-auth serve --node /usr/bin/node BETTER_AUTH_SECRET=/your/ssm/parameter
+```
+
+`serve` reads the named secrets from SSM Parameter Store into the environment, then becomes the
+service. Settings come from the environment, as in [`.env.example`](.env.example). The service adds
+missing tables and columns when it starts. To build a wheel: `npm run bundle`, then `pip wheel --no-deps .`.
+
 ## Further documentation
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to propose a change, run the suite, and
