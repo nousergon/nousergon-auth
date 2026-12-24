@@ -49,8 +49,7 @@ npm test                # vitest run --coverage
 
 `npm test` exits non-zero if coverage drops below the floor in `vitest.config.ts` — a
 ratchet, raised as coverage improves and never lowered to make a change pass. The
-README's coverage badge above renders whatever CI last measured on `main`, published by
-`scripts/publish_coverage_badge.sh`.
+README's coverage badge above renders whatever CI last measured on `main`.
 
 ## Signup allowlist
 
