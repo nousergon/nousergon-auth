@@ -35,7 +35,8 @@ products hold personal financial/health data.
 ```
 npm install
 cp .env.example .env   # fill in RESEND_API_KEY, BETTER_AUTH_SECRET, etc.
-npm run dev            # runs the service locally with tsx watch
+npm run migrate        # creates the tables in auth.sqlite
+npm run dev            # runs the service on http://localhost:4100
 ```
 
 Run the suite (typecheck, build, and vitest with coverage) the same way CI does:
@@ -53,23 +54,17 @@ README's coverage badge above renders whatever CI last measured on `main`, publi
 
 ## Signup allowlist
 
-New signups are gated on a per-product admin email allowlist (an admin pre-approves a
-specific address — Brian's 2026-07-10 ruling on vires#93: allowlist over invite
-codes). Returning users are never gated. No admin UI yet (tracked as a fast-follow).
-Approve directly:
+New signups are gated on an email allowlist per product. Returning users are never gated.
+There is no admin page; approve an address in the database:
 
 ```
 sqlite3 auth.sqlite "INSERT INTO allowedEmail (id, email, product, createdAt) \
   VALUES (lower(hex(randomblob(16))), 'friend@example.com', 'metron', datetime('now'));"
 ```
 
-(The retired `inviteCode` table is dropped in a follow-up migration once the
-allowlist gate is verified live.)
-
 ## Deploy
 
-Runs on the shared dashboard EC2 box (`i-09b539c844515d549`), port 4100, behind its
-own nginx fragment at `auth.nousergon.ai`. Push to `main` → GHA (OIDC) → SSM →
+Runs as one Node process behind nginx. Push to `main` → GHA (OIDC) → SSM →
 `infrastructure/deploy-on-merge.sh` rebuilds + restarts + health-checks. See
 `infrastructure/` for the systemd unit and nginx config, tracked as source of truth.
 
