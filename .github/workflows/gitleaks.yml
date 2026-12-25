@@ -36,6 +36,7 @@
 name: Gitleaks scan
 
 on:
+  pull_request:
   push:
     branches: [main]
   schedule:
@@ -48,4 +49,6 @@ permissions:
 
 jobs:
   gitleaks:
-    uses: nousergon/nousergon-lib/.github/workflows/gitleaks-scan.yml@b4f8f11c813b3c5255c7662d5031a917f3d0aa71 # main 2026-10-22
+    uses: nousergon/nousergon-lib/.github/workflows/gitleaks-scan.yml@c97e6399a8fafa9f02365cbc363b7e1b8187a9b4 # main 2026-12-25
+    with:
+      publication: true
