@@ -35,8 +35,7 @@ products hold personal financial/health data.
 ```
 npm install
 cp .env.example .env   # fill in RESEND_API_KEY, BETTER_AUTH_SECRET, etc.
-npm run migrate        # creates the tables in auth.sqlite
-npm run dev            # runs the service on http://localhost:4100
+npm run dev            # http://localhost:4100; creates the tables in auth.sqlite
 ```
 
 Run the suite (typecheck, build, and vitest with coverage) the same way CI does:
@@ -64,15 +63,10 @@ sqlite3 auth.sqlite "INSERT INTO allowedEmail (id, email, product, createdAt) \
 
 ## Deploy
 
-Runs as one Node process behind nginx. Push to `main` → GHA (OIDC) → SSM →
-`infrastructure/deploy-on-merge.sh` rebuilds + restarts + health-checks. See
-`infrastructure/` for the systemd unit and nginx config, tracked as source of truth.
-
-### Releases
-
-Every green commit on `main` is also published as an immutable GitHub release: a Python wheel that
-holds the built service, and a hash lock with everything it needs. It is made for hosts that install
-all their services that way (`nousergon_lib.host_deploy`). A host needs Linux x86-64 with glibc 2.34
+Runs as one Node process behind a reverse proxy. A merge puts nothing live by itself: every green
+commit on `main` is published as an immutable GitHub release, a Python wheel that holds the built
+service and a hash lock with everything it needs, and a host installs the release that its own
+configuration names (`nousergon_lib.host_deploy`). A host needs Linux x86-64 with glibc 2.34
 or newer, Python 3.12 and the Node.js of `package.json`'s `engines`.
 
 ```
@@ -90,5 +84,3 @@ missing tables and columns when it starts. To build a wheel: `npm run bundle`, t
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to propose a change, run the suite, and
   what review to expect.
 - [`SECURITY.md`](SECURITY.md) — how to report a vulnerability and the response window.
-- `infrastructure/` — systemd unit, nginx config, and the deploy script, tracked as the
-  source of truth for the running service.

@@ -1,8 +1,5 @@
 # PR gate — typecheck + build + test run on every PR and push to main
-# (alpha-engine-config#2527: deploy.yml alone meant a bad push to main deployed live with
-# zero verification; alpha-engine-config#2546: vitest suite added, wired in as a step here
-# rather than a separate job so the required check-context name ("typecheck + build") stays
-# stable — it's a required status check on main).
+# ("typecheck + build" is a required check on main: keep its name).
 name: CI
 
 on:
