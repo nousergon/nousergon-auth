@@ -40,7 +40,7 @@ export function createAuth(options: { databasePath?: string } = {}) {
     trustedOrigins: trustedOrigins(),
     // Explicitly enabled — better-auth's own default gates on NODE_ENV=production,
     // which nothing on the box sets, so the limiter was silently OFF in prod until
-    // 2026-07-11 (nousergon-auth#4). Global ceiling here; the magic-link plugin
+    // 2026-07-11. Global ceiling here; the magic-link plugin
     // additionally registers its own tighter per-path rule (5 requests / 60s per IP).
     rateLimit: {
       enabled: true,
@@ -71,8 +71,7 @@ export function createAuth(options: { databasePath?: string } = {}) {
     // request, matched by this service's stable user.id), not this service's.
     plugins: [
       // Listed first: registers a hooks.before on /sign-in/magic-link that gates new
-      // signups behind a per-product admin EMAIL ALLOWLIST (Brian's 2026-07-10 ruling
-      // on vires#93 — allowlist over invite codes; restored 2026-07-11 after the
+      // signups behind a per-product admin EMAIL ALLOWLIST (allowlist over invite codes; restored 2026-07-11 after the
       // original gate silently adopted Metron's code model instead). Returning users
       // (existing `user` row) always pass. See allowlist-gate.ts for the full contract.
       allowlistGate(),
@@ -117,8 +116,8 @@ export function createAuth(options: { databasePath?: string } = {}) {
   });
 }
 
-// Local SQLite file. Seeded from Metron's original auth.sqlite at cutover (see the
-// shared plan doc, Part 0) so Brian's existing account carries over byte-for-byte.
+// Local SQLite file. Seeded from Metron's original auth.sqlite at cutover, so
+// existing accounts carried over byte-for-byte.
 // Postgres later is a drop-in dialect swap if load ever justifies it — not needed for
 // a 1-2-user fleet.
 export const auth = createAuth();

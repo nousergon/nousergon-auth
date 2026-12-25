@@ -19,7 +19,7 @@
 // enforcement applies to that redirect hop even under `redirect:'follow'`; the
 // product's origin has no reason to send CORS headers permitting the auth service to
 // read its response, so a fetch-based version throws there (shipped and reverted the
-// same day — nousergon-auth#29's follow-up). A normal browser navigation follows a
+// same day). A normal browser navigation follows a
 // cross-origin redirect exactly like clicking any other link always has, no CORS
 // involved — so this is both simpler and the actually-correct mechanism.
 // Prefetchers/scanners still can't trigger it: they fetch this page's own HTML, they

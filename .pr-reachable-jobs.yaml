@@ -1,5 +1,4 @@
-# Jobs that may run on a pull_request event because their subject is the tree
-# (scm-platform-policy.md 3.1; alpha-engine-config-I9830). Schema and rules:
+# Jobs that may run on a pull_request event because their subject is the tree. Schema and rules:
 # nousergon-lib src/nousergon_lib/pr_path_guard.py. A job-level `uses:` also
 # needs a `reusable` entry. A new PR-reachable job fails CI until it is here.
 schema_version: 1

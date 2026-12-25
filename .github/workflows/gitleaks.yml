@@ -1,4 +1,4 @@
-# Weekly full-history secret scan (alpha-engine-config-I3005).
+# Weekly full-history secret scan.
 #
 # GitHub's native secret scanning matches its known provider-token formats on
 # push only. It does not catch internal-shaped secrets, and it cannot see
@@ -15,8 +15,8 @@
 # rendered email for, in a test file. It authenticates nothing anywhere.
 #
 # The second record is the SAME value at a second location: commit e98d56b1
-# (#67) quoted it in this comment, and the full-history scan flagged the quote
-# (alpha-engine-config-I12633). This comment now describes the fixture without
+# (#67) quoted it in this comment, and the full-history scan flagged the quote.
+# This comment now describes the fixture without
 # quoting it -- do not paste the value here again.
 #
 # The third record is the SAME value once more, in .gitleaks-baseline.json

@@ -1,6 +1,6 @@
 // The coverage gate's *scope* is asserted here, not only its number.
 //
-// repository-baseline-policy.md §4.2 C5: the way a coverage gate stops being
+// The way a coverage gate stops being
 // honest is by narrowing what it measures rather than by lowering the
 // number — which reads as an improvement in every report. Measured on
 // symposion: removing one flag moved the reported figure from 34.76% to
@@ -37,7 +37,7 @@ const CONFIG_SOURCE = readFileSync(CONFIG_PATH, "utf-8");
 const ALLOWED_COVERAGE_EXCLUDES = ["**/*.test.ts", "src/test/**"];
 
 // The floor may be RAISED here as coverage improves. Lowering any of these
-// is a policy amendment (repository-baseline-policy.md §4.2 C3), not a code
+// is the owner's decision, not a code
 // change — and a lowered number here is indistinguishable, to this test,
 // from a floor that was never met, which is the point: it forces the PR
 // that lowers a floor to also edit the thing asserting it may not.
@@ -83,7 +83,7 @@ function extractStringArray(block: string, key: string): string[] {
 
 const COVERAGE_BLOCK = extractCoverageBlock(CONFIG_SOURCE);
 
-describe("coverage measurement scope (repository-baseline-policy.md §4.2)", () => {
+describe("coverage measurement scope", () => {
   it("C1 — include names the whole src/ tree, not a subpath", () => {
     const include = extractStringArray(COVERAGE_BLOCK, "include");
     expect(include).toEqual(["src/**/*.ts"]);
@@ -122,7 +122,7 @@ describe("coverage measurement scope (repository-baseline-policy.md §4.2)", () 
         configured,
         `coverage threshold ${metric}=${configured} is below the ratchet ` +
           `floor ${floor}. A floor is raised as coverage improves and never ` +
-          "lowered to make a change pass (repository-baseline-policy.md §4.2 C3).",
+          "lowered to make a change pass.",
       ).toBeGreaterThanOrEqual(floor);
     }
   });
