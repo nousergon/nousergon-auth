@@ -2,7 +2,7 @@
 # (nousergon_lib.host_deploy). The wheel holds the bundle that `npm run bundle` makes. The service
 # itself is package.json's; its dependencies are locked in package-lock.json.
 [build-system]
-requires = ["setuptools>=80", "setuptools-scm>=9.2,<10"]
+requires = ["setuptools>=80", "setuptools-scm>=9.2,<11"]
 build-backend = "setuptools.build_meta"
 
 [project]
