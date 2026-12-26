@@ -17,17 +17,17 @@
     "bundle": "node scripts/bundle.mjs"
   },
   "dependencies": {
-    "better-auth": "^1.7.30",
+    "better-auth": "^1.7.31",
     "better-sqlite3": "^13.2.0",
     "resend": "^5.0.0"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "^25.9.12",
+    "@types/node": "^25.9.13",
     "@vitest/coverage-v8": "^5.1.2",
-    "auth": "^1.7.30",
+    "auth": "^1.7.31",
     "esbuild": "^0.28.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "6.0.3",
     "vitest": "^5.0.0"
   },
