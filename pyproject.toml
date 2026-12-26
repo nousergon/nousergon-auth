@@ -15,15 +15,15 @@ license-files = ["LICENSE"]
 requires-python = ">=3.12"
 # nousergon-lib is the deployer, which each release brings along; github-app is for a private configuration
 # repository. krepis reads the secrets.
-dependencies = ["krepis>=0.59.191", "nousergon-lib[github-app]==0.124.305"]
+dependencies = ["krepis>=0.59.191", "nousergon-lib[github-app]==0.124.314"]
 
 [project.scripts]
 nousergon-auth = "nousergon_auth.__main__:main"
 
 # The release channel, which ci.yml and release.yml install. A group can't refer to the pin above.
 [dependency-groups]
-release = ["nousergon-lib==0.124.305"]
-release-build = [{include-group = "release"}, "uv==0.13.17"]
+release = ["nousergon-lib==0.124.314"]
+release-build = [{include-group = "release"}, "uv==0.14.0"]
 
 [tool.setuptools]
 package-dir = {"" = "packaging"}
