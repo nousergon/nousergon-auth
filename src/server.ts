@@ -10,8 +10,13 @@
 // both need the same allowlist, kept in one place (AUTH_TRUSTED_ORIGINS) to avoid the
 // two drifting apart.
 
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { once } from "node:events";
+import { realpathSync } from "node:fs";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
+import type { AddressInfo } from "node:net";
+import { pathToFileURL } from "node:url";
 import { auth } from "./auth.js";
+import { getMigrations } from "better-auth/db/migration";
 import { toNodeHandler } from "better-auth/node";
 import { renderConfirmPage } from "./confirm-page.js";
 import type { Product } from "./magic-link-templates.js";
@@ -91,15 +96,39 @@ export function createRequestListener(
   };
 }
 
-// Only bind a real port when this module is the process entrypoint (`node dist/server.js`
-// or `tsx watch src/server.ts`) — not when a test imports it for its exports.
-const isEntrypoint =
-  typeof process.argv[1] === "string" &&
-  import.meta.url === `file://${process.argv[1]}`;
+/** Add the tables and columns this version needs and the database lacks. Nothing to add is a no-op. */
+async function migrate(instance: typeof auth): Promise<void> {
+  const { runMigrations } = await getMigrations(instance.options);
+  await runMigrations();
+}
 
-if (isEntrypoint) {
-  const server = createServer(createRequestListener());
-  server.listen(PORT, () => {
-    console.log(`nousergon-auth listening on :${PORT}`);
-  });
+/** Before a release is used: SQLite loads on this host, the schema builds, a signing key is made. */
+export async function selfCheck(instance: typeof auth): Promise<string> {
+  await migrate(instance);
+  const { status } = await instance.handler(new Request(`${instance.options.baseURL}/api/auth/jwks`));
+  if (status !== 200) throw new Error(`the signing keys answered HTTP ${status}`);
+  return "check ok";
+}
+
+/** Serve on loopback unless told otherwise: only a reverse proxy on the same host needs this port. */
+export async function start(
+  instance: typeof auth,
+  port = PORT,
+  host = process.env.HOST || "127.0.0.1",
+): Promise<Server> {
+  await migrate(instance);
+  const server = createServer(createRequestListener(instance)).listen(port, host);
+  await once(server, "listening");
+  console.log(`nousergon-auth listening on ${host}:${(server.address() as AddressInfo).port}`);
+  return server;
+}
+
+// Only run when this module is the process entrypoint (`node dist/server.js` or `tsx watch
+// src/server.ts`), not when a test imports it for its exports. The path is resolved first: a release
+// is started through a `current` symlink, which argv[1] keeps and import.meta.url does not.
+// Comparing them as they are ended the process with 0 and no server.
+const script = process.argv[1];
+if (script && import.meta.url === pathToFileURL(realpathSync(script)).href) {
+  if (process.argv[2] === "--check") console.log(await selfCheck(auth));
+  else await start(auth);
 }

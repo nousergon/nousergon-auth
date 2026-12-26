@@ -54,11 +54,12 @@ README's coverage badge above renders whatever CI last measured on `main`.
 ## Signup allowlist
 
 New signups are gated on an email allowlist per product. Returning users are never gated.
-There is no admin page; approve an address in the database:
+There is no admin page; approve an address in the database, in lower case, because the gate
+looks it up that way:
 
 ```
 sqlite3 auth.sqlite "INSERT INTO allowedEmail (id, email, product, createdAt) \
-  VALUES (lower(hex(randomblob(16))), 'friend@example.com', 'metron', datetime('now'));"
+  VALUES (lower(hex(randomblob(16))), lower('friend@example.com'), 'metron', datetime('now'));"
 ```
 
 ## Deploy
@@ -66,6 +67,23 @@ sqlite3 auth.sqlite "INSERT INTO allowedEmail (id, email, product, createdAt) \
 Runs as one Node process behind nginx. Push to `main` → GHA (OIDC) → SSM →
 `infrastructure/deploy-on-merge.sh` rebuilds + restarts + health-checks. See
 `infrastructure/` for the systemd unit and nginx config, tracked as source of truth.
+
+### Releases
+
+Every green commit on `main` is also published as an immutable GitHub release: a Python wheel that
+holds the built service, and a hash lock with everything it needs. It is made for hosts that install
+all their services that way (`nousergon_lib.host_deploy`). A host needs Linux x86-64 with glibc 2.34
+or newer, Python 3.12 and the Node.js of `package.json`'s `engines`.
+
+```
+pip install --no-deps --require-hashes -r nousergon-auth-host.lock
+nousergon-auth check --node /usr/bin/node      # Node.js version, SQLite, schema and signing key work here
+AWS_DEFAULT_REGION=your-region nousergon-auth serve --node /usr/bin/node BETTER_AUTH_SECRET=/your/ssm/parameter
+```
+
+`serve` reads the named secrets from SSM Parameter Store into the environment, then becomes the
+service. Settings come from the environment, as in [`.env.example`](.env.example). The service adds
+missing tables and columns when it starts. To build a wheel: `npm run bundle`, then `pip wheel --no-deps .`.
 
 ## Further documentation
 

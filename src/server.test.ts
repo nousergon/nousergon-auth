@@ -4,8 +4,10 @@
 // in afterEach, so tests never collide with the real service's :4100 nor each other.
 
 import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
-import { allowedOrigins, createRequestListener } from "./server.js";
+import { createAuth } from "./auth.js";
+import { allowedOrigins, createRequestListener, selfCheck, start } from "./server.js";
 import { createTestAuth, withTestEnv, type TestAuthContext } from "./test/helpers.js";
 
 let server: Server | undefined;
@@ -220,5 +222,23 @@ describe("non-health requests", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as { keys: unknown[] };
     expect(Array.isArray(body.keys)).toBe(true);
+  });
+});
+
+describe("start and selfCheck", () => {
+  it("start brings an empty database to the schema, and an empty HOST does not open the port to everyone", async () => {
+    restoreEnv = withTestEnv({ HOST: "", BETTER_AUTH_SECRET: "test-only-secret-do-not-use-in-prod-0000" });
+    server = await start(createAuth({ databasePath: ":memory:" }), 0);
+    const { address, port } = server.address() as AddressInfo;
+    expect(address).toBe("127.0.0.1");
+    expect((await fetch(`http://127.0.0.1:${port}/api/auth/jwks`)).status).toBe(200);
+  });
+
+  it("selfCheck refuses a service that cannot serve its keys", async () => {
+    restoreEnv = withTestEnv({ BETTER_AUTH_SECRET: "test-only-secret-do-not-use-in-prod-0000" });
+    const instance = createAuth({ databasePath: ":memory:" });
+    expect(await selfCheck(instance)).toBe("check ok");
+    instance.handler = async () => new Response(null, { status: 500 });
+    await expect(selfCheck(instance)).rejects.toThrow("HTTP 500");
   });
 });

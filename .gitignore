@@ -14,3 +14,10 @@ CLAUDE.md
 # CONTRIBUTING.md. Public repos keep these out of git by default.
 /AGENTS.md
 /CLAUDE.md
+
+# The bundle and the wheel (npm run bundle, pip wheel).
+/packaging/nousergon_auth/app/
+*.egg-info/
+/build/
+/candidate/
+__pycache__/

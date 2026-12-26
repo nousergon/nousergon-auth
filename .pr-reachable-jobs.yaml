@@ -5,8 +5,9 @@
 schema_version: 1
 pr_reachable:
   ci.yml:build: >-
-    `npm ci`, typecheck, build and vitest over this checkout. The one
-    token-using step (coverage badge publish) is gated to push on main.
+    `npm ci`, typecheck, build and vitest over this checkout, then the wheel,
+    its lock and a test install. Badge publish and artifact upload are gated
+    to push on main.
   claude-md-guard.yml:claude-md-untracked: >-
     nousergon-lib claude-md-guard.yml, SHA-pinned: `git ls-files` and
     `git check-ignore` over the checkout; no secret, read-only token.
