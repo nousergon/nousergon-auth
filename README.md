@@ -79,23 +79,6 @@ AWS_DEFAULT_REGION=your-region nousergon-auth serve --node /usr/bin/node BETTER_
 service. Settings come from the environment, as in [`.env.example`](.env.example). The service adds
 missing tables and columns when it starts. To build a wheel: `npm run bundle`, then `pip wheel --no-deps .`.
 
-### Releases
-
-Every green commit on `main` is also published as an immutable GitHub release: a Python wheel that
-holds the built service, and a hash lock with everything it needs. It is made for hosts that install
-all their services that way (`nousergon_lib.host_deploy`). A host needs Linux x86-64 with glibc 2.34
-or newer, Python 3.12 and the Node.js of `package.json`'s `engines`.
-
-```
-pip install --no-deps --require-hashes -r nousergon-auth-host.lock
-nousergon-auth check --node /usr/bin/node      # Node.js version, SQLite, schema and signing key work here
-AWS_DEFAULT_REGION=your-region nousergon-auth serve --node /usr/bin/node BETTER_AUTH_SECRET=/your/ssm/parameter
-```
-
-`serve` reads the named secrets from SSM Parameter Store into the environment, then becomes the
-service. Settings come from the environment, as in [`.env.example`](.env.example). The service adds
-missing tables and columns when it starts. To build a wheel: `npm run bundle`, then `pip wheel --no-deps .`.
-
 ## Further documentation
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — how to propose a change, run the suite, and

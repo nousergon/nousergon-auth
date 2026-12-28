@@ -59,9 +59,8 @@ export function createAuth(options: { databasePath?: string } = {}) {
       // Rate-limit keys need the TRUE client IP: this origin sits behind Cloudflare
       // (orange-cloud) → nginx, so the socket peer is always the edge/proxy.
       // cf-connecting-ip is set by Cloudflare itself; x-forwarded-for is the
-      // fallback for any non-CF path. NOTE: a direct-to-origin caller could spoof
-      // these headers — locking the origin to Cloudflare IP ranges is tracked as
-      // follow-up hardening on nousergon-auth#4.
+      // fallback for any non-CF path. A caller who reaches the origin directly can
+      // write both, so a host lets in the proxy's addresses only.
       ipAddress: {
         ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
       },
