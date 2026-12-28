@@ -48,4 +48,7 @@ permissions:
 
 jobs:
   gitleaks:
-    uses: nousergon/nousergon-lib/.github/workflows/gitleaks-scan.yml@b4f8f11c813b3c5255c7662d5031a917f3d0aa71 # main 2026-10-22
+    uses: nousergon/nousergon-lib/.github/workflows/gitleaks-scan.yml@025333371d7599361da65e36d4bbf7e12b989432 # v0.124.524
+    with:
+      # The lines a pull request adds must hold nothing private.
+      publication: true
