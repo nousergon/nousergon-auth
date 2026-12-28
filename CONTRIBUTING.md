@@ -12,7 +12,7 @@ cp .env.example .env   # fill in RESEND_API_KEY, BETTER_AUTH_SECRET, etc.
 npm test
 ```
 
-You should see the suite (7 files, 40+ tests) pass with coverage above the floor enforced in `vitest.config.ts`.
+You should see the suite pass with coverage above the floor enforced in `vitest.config.ts`.
 
 To run the service locally:
 
@@ -24,12 +24,12 @@ npm run dev
 
 1. Open an issue first for anything beyond a small fix, to align on shape — this is shared infrastructure, and a change here is inherited by every product that trusts it.
 2. Branch from `main`, make the change, add or update tests for the behavior change.
-3. Open a PR against `main` using the repository's PR template. Fill in what & why, the test plan, and the deploy-mechanism field.
+3. Open a PR against `main` using the repository's PR template: what changes, why, how you tested it, and what goes live with the merge.
 
 ## What review to expect
 
 - CI (`typecheck + build`, including the test suite and its coverage gate) must be green before merge.
-- A PR touching session issuance, token verification, or the allowlist gate gets the SOTA treatment by default — no expedient patch, no "works today" heuristic where a named correct procedure exists (see `AGENTS.md`'s "why the bar is higher here", inherited by every product that trusts this service).
+- A PR touching session issuance, token verification, or the allowlist gate gets the SOTA treatment by default — no expedient patch, no "works today" heuristic where a named correct procedure exists, because every product that trusts this service inherits it.
 - A maintainer reviews and merges; `.github/CODEOWNERS` names the reviewer of record.
 
 ## Style & requirements
@@ -42,7 +42,7 @@ npm run dev
 
 ## Pull requests
 
-Open a PR against `main` with a clear description and the test plan. CI must pass before merge. A PR must be deployable by the merge button alone — never describe a manual step to run after merging.
+CI must pass before merge. A PR must be deployable by the merge button alone — never describe a manual step to run after merging.
 
 ## Licensing of contributions
 
