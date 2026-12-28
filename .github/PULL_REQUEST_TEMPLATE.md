@@ -5,8 +5,7 @@ ONE paragraph, at most 120 words, four sentences in this order:
   3. Proof: what you ran BEFORE opening and its result ("will verify in CI" is not acceptable).
   4. What the merge does: the workflow it triggers and what goes live, or that nothing does.
 No headings, tables, bullet lists, file lists or retold diff. A fifth sentence only for an
-out-of-scope finding (name the alpha-engine-config-I<N> it was filed as) or a cross-repo merge order.
-Rules: nous-ergon-ops policies/change-control-policy.md § PR body requirements.
+out-of-scope finding (name the issue it was filed as) or a cross-repo merge order.
 
 Before opening, confirm (do not paste into the body):
   - tests added/updated; `npm test` passes; the vitest.config.ts coverage floor is a ratchet, never lowered
@@ -15,12 +14,12 @@ Before opening, confirm (do not paste into the body):
 -->
 
 
-Tracker: alpha-engine-config-I
+Tracker: none
 Deploy-mechanism: release.yml
 Merge: auto · Operator: none
 
 <!--
-Tracker: always. Add ` · Closes #<N>` only for an issue in THIS repo (the keyword is inert across repos).
+Tracker: always, `none` or an issue. Add ` · Closes #<N>` only for an issue in THIS repo (the keyword is inert across repos).
 Deploy-mechanism: the workflow the merge triggers, or N/A. Machine-read keys (Tracker, Deploy-mechanism,
   Depends-on, Verified-when) each start their own line; human-read fields share the Merge line.
 Merge: `auto` (standing lane, auto-merge armed) or `Brian, red line N (which)`:
