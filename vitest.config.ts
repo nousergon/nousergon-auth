@@ -11,19 +11,19 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "json-summary", "json"],
       // The whole `src` package, not just the files the suite happens to
-      // import — repository-baseline-policy.md §4.2 C1/C5: a coverage number
+      // import: a coverage number
       // computed only over touched files reports the tested subset as the
       // whole repository.
       include: ["src/**/*.ts"],
       exclude: ["**/*.test.ts", "src/test/**"],
-      // C1: instrument every file `include` matches, not only the ones a test
+      // Instrument every file `include` matches, not only the ones a test
       // happened to import — otherwise a module nothing imports drops out of
       // the denominator entirely rather than appearing at 0%.
       all: true,
-      // repository-baseline-policy.md §4.2 C2: the floor must exit non-zero
+      // The floor must exit non-zero
       // below it, not merely print (`vitest run --coverage` fails the process
       // when a threshold isn't met). Raised as coverage improves, never
-      // lowered to make a change pass (C3). No CI run had ever measured this
+      // lowered to make a change pass. No CI run had ever measured this
       // repo's coverage before this PR — first measured by this PR's own CI
       // run at statements 90.09%, branches 88.31%, functions 85.71%, lines
       // 90.62% over the whole `src/` package (nothing omitted — C1). Floor

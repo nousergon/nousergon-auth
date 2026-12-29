@@ -1,11 +1,10 @@
 name: PR-path live-state guard
 
 # Reusable-workflow caller: see nousergon-lib's pr-path-guard.yml and
-# src/nousergon_lib/pr_path_guard.py. scm-platform-policy.md 3.1: a check
+# src/nousergon_lib/pr_path_guard.py. A check
 # grades the diff, and a live-state check does not belong on the
 # pull_request path. Every job reachable on a PR event must be declared, with
-# a reason, in .pr-reachable-jobs.yaml (this job included). Wired here by
-# alpha-engine-config-I9830.
+# a reason, in .pr-reachable-jobs.yaml (this job included).
 
 on:
   pull_request:

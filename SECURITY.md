@@ -36,4 +36,4 @@ Out of scope:
 ## Hardening notes
 
 - `npm run typecheck` and the test suite (`npm test`) gate every PR — types are treated as part of the contract for this service specifically because of the blast radius of a session-handling bug.
-- Deploy is push-to-`main` → CI → SSM → `infrastructure/deploy-on-merge.sh`; there is no path that skips CI.
+- Only a commit whose CI is green on `main` is released, as an immutable release with a hash lock. A host installs that release by version and hash.
